@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111018"><title>Ārt — Woordenatelier</title>
+<style>
+:root{color-scheme:dark;--bg:#111018;--panel:#1b1924;--panel2:#242130;--line:#393447;--text:#f5f2fb;--muted:#aaa4b8;--accent:#b69cff;--mint:#9ce4c2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#302543 0,transparent 42%),var(--bg);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:27px 19px 22px;border-bottom:1px solid var(--line)}.eyebrow{color:var(--mint);font-size:11px;letter-spacing:.18em;text-transform:uppercase}h1{font-size:clamp(28px,6vw,42px);margin:8px 0 5px;letter-spacing:-.04em}header p{margin:0;color:var(--muted);line-height:1.5}
+main{max-width:980px;margin:auto;padding:16px}.card{background:linear-gradient(145deg,#211e2c,#191722);border:1px solid var(--line);border-radius:18px;padding:17px;margin:13px 0;box-shadow:0 12px 35px #0002}
+h2{font-size:18px;margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:block;color:var(--muted);font-size:12px;margin:0 0 6px}select,input{width:100%;padding:13px;background:var(--panel2);border:1px solid var(--line);border-radius:11px;color:var(--text);font-size:16px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}button{background:#292537;border:1px solid #49425b;color:var(--text);border-radius:12px;padding:12px 15px;font-weight:650;font-size:14px}button.primary{background:var(--accent);border-color:var(--accent);color:#171221}
+.check{display:flex;align-items:center;gap:9px;margin-top:13px;color:var(--text);font-size:13px}.check input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{padding:11px;background:var(--panel2);border:1px solid var(--line);border-radius:12px}.stat b{display:block;font-size:23px}.stat span{font-size:11px;color:var(--muted)}
+.result{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;background:#13111a;border:1px solid var(--line);border-radius:12px;padding:14px;min-height:180px;max-height:58vh;overflow:auto;font-family:ui-monospace,SFMono-Regular,monospace;font-size:14px}
+.small,.status{font-size:12px;color:var(--muted);line-height:1.55}.status{color:var(--mint);margin-top:11px}
+.pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.pill{font-size:11px;color:#d9d0ef;border:1px solid #4b425c;border-radius:99px;padding:6px 9px}
+@media(max-width:560px){main{padding:11px}.card{padding:14px}.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}}
+</style></head>
+<body>
+<header><div class="eyebrow">Een levende taal in opbouw</div><h1>Ārt <span style="color:var(--accent)">/</span> woordenatelier</h1><p>Maak nieuwe woorden vanuit het Nederlands. Elke Ārt-vorm volgt de opgegeven letter-op-letterregels.</p><div class="pills"><span class="pill">100 woorden per reeks</span><span class="pill">Geen dubbele Ārt-vormen</span><span class="pill">Lokale geschiedenis</span></div></header>
+<main>
+<section class="card"><h2>01 — Bouw je woordenlijst</h2><div class="grid">
+<div><label for="category">Woordsoort</label><select id="category"></select></div>
+<div><label for="amount">Aantal woorden</label><input id="amount" type="number" min="1" max="500" value="100"></div>
+<div><label for="minLength">Minimum aantal letters</label><input id="minLength" type="number" min="1" max="20" value="3"></div>
+<div><label for="maxLength">Maximum aantal letters</label><input id="maxLength" type="number" min="1" max="20" value="8"></div></div>
+<label class="check"><input id="unique" type="checkbox" checked> Gebruik geen Ārt-woord dat eerder al gegenereerd werd</label>
+<div class="actions"><button class="primary" id="generate">✦ Genereer woorden</button><button id="resetHistory">Wis geschiedenis</button></div><div class="status" id="status" aria-live="polite"></div></section>
+<section class="card"><div class="stats"><div class="stat"><b id="shown">0</b><span>Gegenereerd</span></div><div class="stat"><b id="valid">0</b><span>Geldig volgens regels</span></div><div class="stat"><b id="used">0</b><span>Al gebruikt</span></div></div>
+<h2 style="margin-top:18px">02 — Jouw woorden</h2><div class="result" id="results">Kies een woordsoort en druk op ‘Genereer woorden’.</div><div class="actions"><button id="copy">Kopieer</button><button id="download">Download TXT</button><button id="csv">Download CSV</button></div></section>
+<section class="card"><h2>03 — Woordsoorten</h2><p class="small"><b>Zelfstandige naamwoorden (zn):</b> dingen, personen, dieren, plaatsen en begrippen.</p><p class="small"><b>Werkwoorden (ww):</b> handelingen, gebeurtenissen en toestanden.</p><p class="small"><b>Bijvoeglijke naamwoorden (bn):</b> eigenschappen of kenmerken.</p><p class="small"><b>Grammaticale woorden:</b> functiewoorden zoals voornaamwoorden, lidwoorden, voorzetsels, voegwoorden en partikels. ‘Ik, jij, hij, zij’ zijn <b>persoonlijke voornaamwoorden</b> (een soort voornaamwoorden).</p></section>
+<section class="card"><h2>04 — Ingebouwde klankregels</h2><p class="small">Klinkers: à è ì ò ù ā ē ī ō ū c x y.<br>Medeklinkers: b d f g h j k l m n p q r s t v w z.</p><p class="small">Na een klinker: medeklinkers. Na b, d, f, g, k, p, q, s, t, v, z: l, r, w of klinkers. Na h, j, l, m, w: alleen klinkers. Na n en r: medeklinkers én klinkers.</p><p class="small">De regels voor toegestane woordeinden zijn overgenomen uit de vorige generatorversie; controleer ze nog even met de onderste tabel in je notitie, want die staat niet volledig op deze screenshot.</p></section>
+</main><script>
+const WORDS = {"Zelfstandige naamwoorden": ["bergketen", "vallei", "grot", "strand", "woestijn", "jungle", "bos", "moeras", "waterval", "bron", "vulkaan", "as", "rook", "kust", "klif", "heuvel", "zand", "modder", "pad", "brug", "toren", "paleis", "tempel", "markt", "winkel", "restaurant", "ziekenhuis", "bibliotheek", "museum", "theater", "park", "tuin", "hek", "poort", "gevangenis", "kantoor", "fabriek", "laboratorium", "universiteit", "kerk", "begraafplaats", "standbeeld", "fontein", "monument", "haven", "schip", "boot", "vliegtuig", "raket", "satelliet", "planeet", "stelsel", "heelal", "ruimte", "asteroïde", "komeet", "robot", "machine", "motor", "wiel", "band", "rem", "stuur", "brandstof", "accu", "generator", "pomp", "buis", "schroef", "spijker", "hamer", "zaag", "touw", "ketting", "haak", "ladder", "helm", "schild", "zwaard", "pijl", "boog", "geweer", "kogel", "explosie", "gif", "medicijn", "verband", "injectie", "virus", "bacterie", "cel", "orgaan", "spier", "zenuw", "adem", "kleding", "shirt", "broek", "jas", "schoen", "sok", "hoed", "handschoen", "riem", "zak", "spiegel", "klok", "wekker", "sleutel", "slot", "trap", "gang", "kelder", "zolder", "gordijn", "kussen", "deken", "matras", "tapijt", "prullenbak", "emmer", "bezem", "stofzuiger", "zeep", "handdoek", "tandenborstel", "tandpasta", "kam", "borstel", "shampoo", "toilet", "kraan", "gootsteen", "bad", "douche", "handdoekrek", "wasmachine", "droger", "wasmiddel", "toiletpapier", "rol", "mand", "kist", "doos", "fles", "glas", "beker", "kop", "pan", "pot", "vork", "servet", "tafelkleed", "snijplank", "kom", "kaars", "lucifer", "aansteker", "batterij", "kabel", "stekker", "schakelaar", "stopcontact", "ventilator", "radiator", "bril", "horloge", "ring", "armband", "oorbel", "portemonnee", "tas", "rugzak", "paraplu", "leraar", "dokter", "wetenschapper", "soldaat", "kunstenaar", "bouwer", "schrijver", "zanger", "leider", "mens", "vrouw", "man", "kind", "baby", "vriend", "familie", "moeder", "vader", "broer", "zus", "huis", "kamer", "deur", "raam", "tafel", "stoel", "bed", "school", "klas", "boek", "blad", "pen", "potlood", "computer", "telefoon", "auto", "fiets", "weg", "boom", "bloem", "gras", "water", "vuur", "lucht", "aarde", "steen", "berg", "rivier", "zee", "eiland", "zon", "maan", "ster", "dag", "nacht", "tijd", "jaar", "maand", "week", "uur", "minuut", "seconde", "eten", "drank", "brood", "fruit", "vlees", "dier", "hond", "kat", "vogel", "paard", "vis", "geld", "werk", "spel", "muziek", "lied", "taal", "woord", "naam", "kleur", "vorm", "idee", "vraag", "antwoord", "probleem", "oplossing", "wereld", "land", "stad", "dorp", "koning", "koningin", "god", "ziel", "leven", "dood", "licht", "schaduw", "kracht", "energie", "wetenschap", "magie", "waarheid", "leugen", "hoofd", "oog", "oor", "neus", "mond", "hand", "vinger", "arm", "been", "voet", "hart", "bloed", "huid", "bot", "hersenen", "keuken", "badkamer", "muur", "dak", "vloer", "lamp", "kast", "koelkast", "oven", "bord", "mes", "lepel"], "Werkwoorden": ["willen", "schrijven", "lezen", "tekenen", "verven", "zingen", "dansen", "springen", "zwemmen", "duiken", "vliegen", "landen", "reizen", "volgen", "leiden", "winnen", "verliezen", "bewaren", "redden", "genezen", "verwonden", "doden", "ademen", "knipperen", "glimlachen", "kussen", "omhelzen", "duwen", "botsen", "stoten", "graven", "begraven", "meten", "wegen", "tellen", "rekenen", "vergelijken", "sorteren", "verbinden", "scheiden", "smelten", "bevriezen", "verbranden", "koken", "bakken", "mengen", "wassen", "drogen", "vouwen", "strijken", "verstoppen", "vinden", "stelen", "beschermen", "aanvallen", "veroveren", "regeren", "stemmen", "onderwijzen", "leren", "oefenen", "herhalen", "verbeteren", "verslechteren", "verouderen", "rusten", "ontwaken", "dromen", "bestaan", "verdwijnen", "verschijnen", "schijnen", "reflecteren", "echoën", "trillen", "barsten", "exploderen", "programmeren", "opslaan", "laden", "starten", "installeren", "uploaden", "downloaden", "scannen", "printen", "kopiëren", "plakken", "wissen", "zijn", "hebben", "worden", "blijven", "gaan", "komen", "doen", "maken", "nemen", "geven", "eten", "drinken", "slapen", "lopen", "rennen", "zitten", "staan", "liggen", "werken", "spelen", "zeggen", "praten", "spreken", "luisteren", "horen", "vragen", "antwoorden", "roepen", "schreeuwen", "fluisteren", "zien", "kijken", "voelen", "ruiken", "proeven", "denken", "weten", "geloven", "herinneren", "vergeten", "houden", "haten", "lachen", "huilen", "genieten", "vrezen", "hopen", "verlangen", "vertrouwen", "twijfelen", "openen", "sluiten", "beginnen", "stoppen", "veranderen", "groeien", "vallen", "stijgen", "draaien", "bewegen", "bouwen", "breken", "snijden", "trekken", "dragen", "gooien", "pakken", "zetten", "halen", "beslissen", "proberen", "plannen", "creëren", "ontwikkelen", "ontdekken", "onderzoeken", "analyseren", "verklaren", "beïnvloeden", "kopen"], "Bijvoeglijke naamwoorden": ["glad", "ruw", "stekelig", "plakkerig", "glanzend", "mat", "doorzichtig", "ondoorzichtig", "breekbaar", "buigzaam", "elastisch", "stijf", "hol", "massief", "giftig", "onschadelijk", "radioactief", "brandbaar", "explosief", "corrosief", "eetbaar", "oneetbaar", "drinkbaar", "ondrinkbaar", "vers", "bedorven", "rijp", "onrijp", "hardwerkend", "lui", "georganiseerd", "chaotisch", "geduldig", "ongeduldig", "beleefd", "onbeleefd", "grappig", "serieus", "creatief", "logisch", "irrationeel", "nauwkeurig", "slordig", "efficiënt", "verspillend", "duur", "goedkoop", "zeldzaam", "algemeen", "publiek", "privé", "lokaal", "globaal", "intern", "extern", "digitaal", "analoog", "elektrisch", "mechanisch", "automatisch", "handmatig", "mobiel", "stationair", "stabiel", "instabiel", "precies", "vaag", "duidelijk", "verborgen", "zichtbaar", "hoorbaar", "geurig", "stinkend", "smaakvol", "smakeloos", "romantisch", "heroïsch", "tragisch", "komisch", "episch", "legendarisch", "mysterieus", "bekend", "onbekend", "historisch", "modern", "toekomstig", "tijdelijk", "permanent", "centraal", "symmetrisch", "asymmetrisch", "trots", "verrast", "verliefd", "jaloers", "verveeld", "schuldig", "dapper", "nieuwsgierig", "eenzaam", "opgewonden", "rood", "blauw", "groen", "geel", "zwart", "wit", "grijs", "bruin", "oranje", "paars", "roze", "goed", "slecht", "groot", "klein", "lang", "kort", "hoog", "laag", "breed", "smal", "dik", "dun", "zwaar", "licht", "snel", "traag", "sterk", "zwak", "warm", "koud", "heet", "nat", "droog", "hard", "zacht", "nieuw", "oud", "jong", "mooi", "lelijk", "helder", "donker", "rijk", "arm", "vol", "leeg", "blij", "verdrietig", "boos", "bang", "rustig", "druk", "slim", "dom", "waar", "vals", "open", "gesloten", "levend", "dood", "gezond", "ziek", "veilig", "gevaarlijk", "schoon", "vuil", "recht", "krom", "rond", "plat", "diep", "ondiep", "zoet", "zuur", "bitter", "zout", "luid", "stil", "vriendelijk", "gemeen", "eerlijk", "oneerlijk", "vrij", "gevangen", "mogelijk", "onmogelijk", "perfect", "gebroken", "magisch", "natuurlijk", "kunstmatig", "belangrijk", "normaal", "vreemd", "heilig", "oneindig"], "Bijwoorden": ["niet", "wel", "zeer", "misschien", "altijd", "nooit", "vaak", "soms", "nu", "straks", "gisteren", "morgen", "hier", "daar", "overal", "ergens", "samen", "alleen"], "Voornaamwoorden": ["ik", "jij", "hij", "zij", "het", "wij", "jullie", "mij", "jou", "hem", "haar", "ons", "hen", "mezelf", "jezelf", "zichzelf", "mijn", "jouw", "zijn", "hun"], "Voorzetsels en voegwoorden": ["in", "op", "onder", "boven", "naast", "tussen", "voor", "achter", "met", "zonder", "naar", "van", "tot", "door", "rond", "en", "of", "maar", "omdat", "dus", "als", "terwijl", "voordat", "nadat", "hoewel", "dat", "zodat"], "Grammaticale woorden": ["ik", "jij", "je", "u", "hij", "zij", "ze", "het", "wij", "we", "jullie", "zij (meervoud)", "mij", "me", "jou", "jezelf", "hem", "haar", "ons", "hen", "hun", "mijn", "jouw", "uw", "zijn", "haar (bezit)", "ons (bezit)", "jullie (bezit)", "hun (bezit)", "deze", "dit", "die", "dat", "zulke", "zo'n", "wie", "wat", "welke", "wiens", "waar", "waarheen", "wanneer", "waarom", "hoe", "hoeveel", "de", "het (lidwoord)", "een", "geen", "alle", "elk", "ieder", "sommige", "veel", "weinig", "meer", "meest", "minder", "minst", "beide", "beiden", "en", "of", "maar", "want", "dus", "omdat", "doordat", "terwijl", "hoewel", "als", "indien", "wanneer (voegwoord)", "voordat", "nadat", "totdat", "zodat", "opdat", "tenzij", "noch", "in", "op", "aan", "bij", "onder", "boven", "naast", "tussen", "voor", "achter", "tegen", "over", "door", "langs", "om", "uit", "naar", "van", "met", "zonder", "tot", "sinds", "tijdens", "binnen", "buiten", "vanaf", "via", "tegenover", "niet", "wel", "ook", "zelfs", "alleen", "nog", "al", "pas", "maar (partikel)", "toch", "misschien", "zeker", "inderdaad", "namelijk", "immers", "dus (partikel)", "ja", "nee", "graag", "alsjeblieft", "dankjewel"]};
+const V = [..."àèìòùāēīōūcxy"];
+const C = [..."bdfghjklmnpqrstvwz"];
+const ALPHABET = [...V,...C];
+
+/* Ārt-opvolgregels uit de aangeleverde Woordenbouw-tabel */
+const allowed = {};
+for (const v of V) allowed[v] = [...C];
+for (const c of [..."bdfgkpqstvz"]) allowed[c] = [..."lrw", ...V];
+for (const c of [..."hjlmw"]) allowed[c] = [...V];
+for (const c of [..."nr"]) allowed[c] = [...ALPHABET];
+
+/* Woordeinden uit de vorige generator; pas dit aan als je onderste tabel anders luidt. */
+const endings = new Set([...V, ..."fgjklmnpqrsw"]);
+const memo = new Map();
+function canFinish(last, remaining) {
+  const key = last + "|" + remaining;
+  if (memo.has(key)) return memo.get(key);
+  if (remaining === 0) return endings.has(last);
+  const ok = (allowed[last] || []).some(next => canFinish(next, remaining - 1));
+  memo.set(key, ok); return ok;
+}
+const pick = a => a[Math.floor(Math.random() * a.length)];
+function makeWord(length) {
+  const starts = ALPHABET.filter(ch => canFinish(ch, length - 1));
+  if (!starts.length) return null;
+  let word = pick(starts);
+  while (word.length < length) {
+    const rem = length - word.length - 1;
+    const choices = (allowed[word.at(-1)] || []).filter(ch => canFinish(ch, rem));
+    if (!choices.length) return null;
+    word += pick(choices);
+  }
+  return endings.has(word.at(-1)) ? word : null;
+}
+function isValid(word) {
+  if (!word || !endings.has(word.at(-1))) return false;
+  for (let i = 0; i < word.length - 1; i++) {
+    if (!allowed[word[i]]?.includes(word[i + 1])) return false;
+  }
+  return true;
+}
+const HISTORY_KEY = "art-wordatelier-used-v2";
+const getHistory = () => { try { return new Set(JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]")); } catch { return new Set(); } };
+const saveHistory = set => localStorage.setItem(HISTORY_KEY, JSON.stringify([...set]));
+const categories = Object.keys(WORDS);
+const category = document.querySelector("#category");
+categories.forEach(c => { const o = document.createElement("option"); o.value = c; o.textContent = c; category.append(o); });
+const amount = document.querySelector("#amount"), minLength = document.querySelector("#minLength"), maxLength = document.querySelector("#maxLength");
+const results = document.querySelector("#results"), status = document.querySelector("#status");
+let latest = [];
+function generate() {
+  const count = Math.max(1, Math.min(500, Number(amount.value) || 100));
+  const min = Math.max(1, Math.min(20, Number(minLength.value) || 3));
+  const max = Math.max(min, Math.min(20, Number(maxLength.value) || 8));
+  const selected = category.value === "__all__" ? categories : [category.value];
+  const pool = selected.flatMap(c => WORDS[c].map(nl => ({ nl, cat: c })));
+  const history = getHistory(), batch = new Set(), out = [];
+  let attempts = 0;
+  while (out.length < count && attempts < count * 250) {
+    attempts++;
+    const item = pick(pool);
+    const word = makeWord(min + Math.floor(Math.random() * (max - min + 1)));
+    if (!word || batch.has(word) || (document.querySelector("#unique").checked && history.has(word))) continue;
+    batch.add(word); history.add(word);
+    out.push({...item, word});
+  }
+  latest = out;
+  if (document.querySelector("#unique").checked) saveHistory(history);
+  results.textContent = selected.map(cat => {
+    const entries = out.filter(x => x.cat === cat);
+    return entries.length ? cat.toUpperCase() + "\n" + entries.map(x => `${x.nl} = ${x.word}`).join("\n") : "";
+  }).filter(Boolean).join("\n\n") || "Geen woorden gevonden.";
+  document.querySelector("#shown").textContent = out.length;
+  document.querySelector("#valid").textContent = out.filter(x => isValid(x.word)).length;
+  document.querySelector("#used").textContent = history.size;
+  status.textContent = out.length === count ? `Klaar: ${out.length} woorden gegenereerd.` : `Er zijn ${out.length} van de ${count} woorden gevonden. Verlaag eventueel de minimumlengte of wis de gebruiksgeschiedenis.`;
+}
+function download(name, text, type) {
+  const a = document.createElement("a"), url = URL.createObjectURL(new Blob([text], {type}));
+  a.href = url; a.download = name; a.click(); URL.revokeObjectURL(url);
+}
+document.querySelector("#generate").addEventListener("click", generate);
+document.querySelector("#resetHistory").addEventListener("click", () => { localStorage.removeItem(HISTORY_KEY); document.querySelector("#used").textContent = "0"; status.textContent = "Gebruiksgeschiedenis gewist."; });
+document.querySelector("#copy").addEventListener("click", async () => { if (!latest.length) return; await navigator.clipboard.writeText(results.textContent); status.textContent = "Gekopieerd."; });
+document.querySelector("#download").addEventListener("click", () => { if (latest.length) download("art-woordenlijst.txt", results.textContent, "text/plain;charset=utf-8"); });
+document.querySelector("#csv").addEventListener("click", () => { if (!latest.length) return; const csv = ["Categorie;Nederlands;Ārt", ...latest.map(x => [x.cat,x.nl,x.word].map(v => `"${v.replaceAll('"','""')}"`).join(";"))].join("\n"); download("art-woordenlijst.csv", csv, "text/csv;charset=utf-8"); });
+document.querySelector("#all").addEventListener("click", () => { category.value = "__all__"; });
+const all = document.createElement("option"); all.value = "__all__"; all.textContent = "Alle categorieën"; category.prepend(all);
+document.querySelector("#amount").value = "100";
+</script></body></html>
